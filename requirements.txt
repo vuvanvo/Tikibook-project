@@ -1,0 +1,10 @@
+requests
+pandas
+tqdm  # (Thêm thư viện này để xem thanh tiến trình)
+streamlit
+plotly
+wordcloud
+underthesea
+numpy
+scikit-learn
+scipy
