@@ -7,7 +7,7 @@ from plotly.subplots import make_subplots
 # 1. Cấu hình trang (luôn là lệnh đầu tiên)
 st.set_page_config(
     page_title="TikiAnalysis - Price Intelligence System",
-    page_icon="🤖",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -22,12 +22,27 @@ st.markdown("""
         box-sizing: border-box;
     }
     
-    /* Professional dark background */
+    /* Professional WHITE background */
     .stApp {
-        background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 50%, #f0f2f5 100%);
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        color: #e0e6ed;
+        color: #1a1a2e;
         min-height: 100vh;
+    }
+    
+    /* Force all text to be dark/black */
+    .stApp, .stApp p, .stApp span, .stApp div, .stApp label {
+        color: #1a1a2e !important;
+    }
+    
+    /* Headings dark color */
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6 {
+        color: #1a1a2e !important;
+    }
+    
+    /* Markdown text */
+    .stMarkdown, .stMarkdown p, .stMarkdown span {
+        color: #1a1a2e !important;
     }
     
     /* Main container */
@@ -38,36 +53,150 @@ st.markdown("""
         max-width: 100%;
     }
     
-    /* Sidebar styling */
-    .css-1d391kg {
-        background: linear-gradient(180deg, #2E3440 0%, #3B4252 100%);
-        color: white;
+    /* Sidebar styling - Light theme with BLACK text */
+    section[data-testid="stSidebar"] {
+        background: #f8f9fa !important;
+        color: #1a1a2e !important;
     }
     
-    /* Metric cards styling */
+    section[data-testid="stSidebar"] * {
+        color: #1a1a2e !important;
+    }
+    
+    section[data-testid="stSidebar"] .stMarkdown,
+    section[data-testid="stSidebar"] .stMarkdown p,
+    section[data-testid="stSidebar"] .stMarkdown span,
+    section[data-testid="stSidebar"] .stMarkdown div {
+        color: #1a1a2e !important;
+    }
+    
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3,
+    section[data-testid="stSidebar"] h4 {
+        color: #1a1a2e !important;
+    }
+    
+    section[data-testid="stSidebar"] label {
+        color: #1a1a2e !important;
+    }
+    
+    section[data-testid="stSidebar"] a {
+        color: #6366F1 !important;
+    }
+    
+    /* Sidebar selectbox - dark text */
+    section[data-testid="stSidebar"] .stSelectbox > div > div {
+        color: #1a1a2e !important;
+        background: #ffffff !important;
+    }
+    
+    section[data-testid="stSidebar"] .stSelectbox > div > div > div {
+        color: #1a1a2e !important;
+    }
+    
+    /* Metric cards styling - WHITE THEME */
     .metric-card {
-        background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
-        padding: 1rem;
-        border-radius: 10px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        margin: 0.5rem 0;
-        color: white;
+        background: #ffffff;
+        padding: clamp(0.6rem, 1.5vw, 1.2rem);
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e0e0e0;
+        border-left: 4px solid #6366F1;
+        margin: 0;
+        color: #1a1a2e;
         text-align: center;
         width: 100%;
-        min-height: 120px;
+        height: 100%;
+        min-height: 140px;
         display: flex;
         flex-direction: column;
         justify-content: center;
+        align-items: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
     }
     
-    /* Header styling */
+    .metric-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.15);
+        border-left-color: #8B5CF6;
+    }
+    
+    .metric-card h3 {
+        font-size: clamp(0.65rem, 1.5vw, 0.95rem) !important;
+        margin: 0 0 0.3rem 0 !important;
+        font-weight: 600 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        width: 100%;
+        color: #666666 !important;
+    }
+    
+    .metric-card h1 {
+        font-size: clamp(1rem, 3vw, 2rem) !important;
+        margin: 0.2rem 0 !important;
+        font-weight: 700 !important;
+        line-height: 1.1 !important;
+        word-break: break-word;
+        color: #6366F1 !important;
+    }
+    
+    .metric-card p {
+        font-size: clamp(0.55rem, 1.2vw, 0.8rem) !important;
+        margin: 0.2rem 0 0 0 !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        width: 100%;
+        color: #888888 !important;
+        color: white !important;
+    }
+    
+    /* KPI Columns Container - FORCE Equal Width */
+    .stHorizontalBlock {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: clamp(0.25rem, 0.8vw, 0.6rem) !important;
+        align-items: stretch !important;
+        width: 100% !important;
+    }
+    
+    .stHorizontalBlock > div {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        max-width: none !important;
+    }
+    
+    [data-testid="column"] {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        width: 0 !important;
+    }
+    
+    [data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: clamp(0.25rem, 0.8vw, 0.6rem) !important;
+    }
+    
+    [data-testid="stHorizontalBlock"] > div {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+    }
+    
+    /* Header styling - WHITE THEME */
     .main-header {
-        background: linear-gradient(90deg, #6366F1 0%, #00D9FF 100%);
+        background: #ffffff;
         padding: 1.5rem;
         border-radius: 15px;
         text-align: center;
         margin-bottom: 2rem;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e0e0e0;
         width: 100%;
         max-width: 100%;
     }
@@ -75,78 +204,91 @@ st.markdown("""
     .main-header h1 {
         font-size: clamp(2rem, 4vw, 3rem) !important;
         margin: 0 !important;
+        color: #1a1a2e !important;
     }
     
     .main-header h2 {
         font-size: clamp(1rem, 2.5vw, 1.5rem) !important;
         margin: 0.5rem 0 !important;
+        color: #6366F1 !important;
     }
     
     .main-header p {
         font-size: clamp(0.9rem, 2vw, 1.1rem) !important;
+        color: #666666 !important;
     }
     
-    /* Card container */
+    /* Card container - Light theme */
     .card-container {
-        background: rgba(255, 255, 255, 0.95);
+        background: #ffffff;
         padding: 1.5rem;
         border-radius: 15px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
         margin: 1rem 0;
-        backdrop-filter: blur(10px);
+        border: 1px solid #e0e0e0;
+        color: #1a1a2e;
     }
     
-    /* Success box styling */
+    /* Success box styling - Light theme */
     .success-box {
-        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-        color: white;
+        background: #ffffff;
+        color: #1a1a2e;
         padding: 1rem;
         border-radius: 10px;
         margin: 1rem 0;
+        border: 1px solid #e0e0e0;
+        border-left: 4px solid #10B981;
     }
     
-    /* Warning box styling */
+    /* Warning box styling - Light theme */
     .warning-box {
-        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-        color: white;
+        background: #ffffff;
+        color: #1a1a2e;
         padding: 1rem;
         border-radius: 10px;
         margin: 1rem 0;
+        border: 1px solid #e0e0e0;
+        border-left: 4px solid #F59E0B;
     }
     
-    /* Info box styling */
+    /* Info box styling - Light theme */
     .info-box {
-        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-        color: white;
+        background: #ffffff;
+        color: #1a1a2e;
         padding: 1rem;
         border-radius: 10px;
         margin: 1rem 0;
+        border: 1px solid #e0e0e0;
+        border-left: 4px solid #6366F1;
     }
     
     /* Button styling */
     .stButton > button {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: #6366F1;
         color: white;
         border: none;
         border-radius: 25px;
         padding: 0.5rem 2rem;
         font-weight: bold;
         transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
     }
     
     .stButton > button:hover {
         transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        background: #8B5CF6;
     }
     
-    /* Feature Cards Styling */
+    /* Feature Cards Styling - Light theme */
     .feature-card {
         border-radius: 20px;
         padding: 1.5rem;
         margin: 1rem 0;
-        color: white;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        color: #1a1a2e;
+        background: #ffffff;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e0e0e0;
         transition: all 0.3s ease;
         position: relative;
         overflow: hidden;
@@ -243,7 +385,55 @@ st.markdown("""
         word-wrap: break-word;
     }
     
-    /* Responsive Design */
+    /* Responsive Design - Support high zoom levels */
+    @media (max-width: 1400px) {
+        .metric-card {
+            min-height: 130px;
+            padding: 0.7rem;
+        }
+        .metric-card h3 {
+            font-size: 0.8rem !important;
+        }
+        .metric-card h1 {
+            font-size: 1.6rem !important;
+        }
+        .metric-card p {
+            font-size: 0.7rem !important;
+        }
+    }
+    
+    @media (max-width: 1200px) {
+        .metric-card {
+            min-height: 120px;
+            padding: 0.6rem;
+        }
+        .metric-card h3 {
+            font-size: 0.7rem !important;
+        }
+        .metric-card h1 {
+            font-size: 1.4rem !important;
+        }
+        .metric-card p {
+            font-size: 0.6rem !important;
+        }
+    }
+    
+    @media (max-width: 900px) {
+        .metric-card {
+            min-height: 110px;
+            padding: 0.5rem;
+        }
+        .metric-card h3 {
+            font-size: 0.65rem !important;
+        }
+        .metric-card h1 {
+            font-size: 1.2rem !important;
+        }
+        .metric-card p {
+            font-size: 0.55rem !important;
+        }
+    }
+    
     @media (max-width: 768px) {
         .main-header {
             padding: 1rem;
@@ -255,12 +445,40 @@ st.markdown("""
         }
         
         .metric-card {
-            padding: 0.8rem;
+            padding: 0.5rem;
             min-height: 100px;
+        }
+        
+        .metric-card h3 {
+            font-size: 0.6rem !important;
+        }
+        
+        .metric-card h1 {
+            font-size: 1rem !important;
+        }
+        
+        .metric-card p {
+            font-size: 0.5rem !important;
         }
         
         .success-box, .info-box, .warning-box {
             padding: 1rem;
+        }
+    }
+    
+    @media (max-width: 600px) {
+        .metric-card {
+            min-height: 90px;
+            padding: 0.4rem;
+        }
+        .metric-card h3 {
+            font-size: 0.55rem !important;
+        }
+        .metric-card h1 {
+            font-size: 0.9rem !important;
+        }
+        .metric-card p {
+            display: none;
         }
     }
     
@@ -275,6 +493,23 @@ st.markdown("""
         
         .feature-card {
             min-height: 200px;
+        }
+        
+        .metric-card {
+            min-height: 80px;
+            padding: 0.35rem;
+        }
+        
+        .metric-card h3 {
+            font-size: 0.5rem !important;
+        }
+        
+        .metric-card h1 {
+            font-size: 0.8rem !important;
+        }
+        
+        .metric-card p {
+            display: none; /* Ẩn description trên mobile */
         }
     }
     
@@ -312,7 +547,7 @@ st.markdown("""
 # 2. Enhanced Header với professional styling
 st.markdown("""
 <div class="main-header">
-    <h1 style="color: white; font-size: 3rem; margin: 0;">🤖 TikiAnalysis</h1>
+    <h1 style="color: white; font-size: 3rem; margin: 0;">TikiAnalysis</h1>
     <h2 style="color: white; font-size: 1.5rem; margin: 0.5rem 0;">Hệ Thống Phân Tích Giá & Thị Trường Thông Minh AI</h2>
     <p style="color: white; font-size: 1.1rem; opacity: 0.9;">Biến đổi chiến lược định giá với công nghệ học máy</p>
 </div>
@@ -344,36 +579,36 @@ def create_enhanced_kpi_cards():
     with col1:
         st.markdown(f"""
         <div class="metric-card">
-            <h3>📊 Tổng Sản Phẩm</h3>
+            <h3>Tổng Sản Phẩm</h3>
             <h1 style="color: #FFD700;">{total_products:,}</h1>
-            <p>Đã phân tích ✅</p>
+            <p>Đã phân tích</p>
         </div>
         """, unsafe_allow_html=True)
     
     with col2:
         st.markdown(f"""
         <div class="metric-card">
-            <h3>💬 Tổng Reviews</h3>
+            <h3>Tổng Reviews</h3>
             <h1 style="color: #90EE90;">{total_reviews:,}</h1>
-            <p>Đánh giá khách hàng 📝</p>
+            <p>Đánh giá khách hàng</p>
         </div>
         """, unsafe_allow_html=True)
     
     with col3:
         st.markdown(f"""
         <div class="metric-card">
-            <h3>⭐ Đánh Giá TB</h3>
+            <h3>Đánh Giá TB</h3>
             <h1 style="color: #FFB347;">{avg_rating:.2f}</h1>
-            <p>Từ reviews thực tế ⬆️</p>
+            <p>Từ reviews thực tế</p>
         </div>
         """, unsafe_allow_html=True)
     
     with col4:
         st.markdown("""
         <div class="metric-card">
-            <h3>🤖 Độ Chính Xác ML</h3>
+            <h3>Độ Chính Xác ML</h3>
             <h1 style="color: #87CEEB;">87.3%</h1>
-            <p>+2.1% tốt hơn 🎯</p>
+            <p>+2.1% tốt hơn</p>
         </div>
         """, unsafe_allow_html=True)
     
@@ -381,9 +616,9 @@ def create_enhanced_kpi_cards():
         revenue_b = total_revenue / 1000000000
         st.markdown(f"""
         <div class="metric-card">
-            <h3>💰 Tổng Doanh Thu</h3>
+            <h3>Tổng Doanh Thu</h3>
             <h1 style="color: #98FB98;">{revenue_b:.1f}B</h1>
-            <p>VND ước tính 💎</p>
+            <p>VND ước tính</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -408,14 +643,14 @@ def create_business_intelligence_cards():
         top_cat_str = "Sách thiếu nhi, Văn học"
     
     st.markdown('<div class="card-container">', unsafe_allow_html=True)
-    st.subheader("💡 Thông Tin Kinh Doanh Quan Trọng")
+    st.subheader("Thông Tin Kinh Doanh Quan Trọng")
     
     col1, col2, col3 = st.columns(3)
     
     with col1:
         st.markdown(f"""
         <div class="success-box">
-            <h4>🎯 Cơ Hội Định Giá</h4>
+            <h4>Cơ Hội Định Giá</h4>
             <ul>
                 <li>{high_rating_underpriced:,} sản phẩm có tiềm năng tối ưu hóa</li>
                 <li>Cải thiện trung bình: <strong>18.5%</strong></li>
@@ -427,7 +662,7 @@ def create_business_intelligence_cards():
     with col2:
         st.markdown(f"""
         <div class="info-box">
-            <h4>📊 Phân Khúc Thị Trường</h4>
+            <h4>Phân Khúc Thị Trường</h4>
             <ul>
                 <li>5 phân khúc khách hàng riêng biệt</li>
                 <li>Cao cấp: <strong>{premium_pct:.0f}%</strong> (lợi nhuận cao)</li>
@@ -439,7 +674,7 @@ def create_business_intelligence_cards():
     with col3:
         st.markdown(f"""
         <div class="warning-box">
-            <h4>⚠️ Cảnh Báo Cạnh Tranh</h4>
+            <h4>Cảnh Báo Cạnh Tranh</h4>
             <ul>
                 <li>{num_categories} danh mục đang theo dõi</li>
                 <li>Phân tích giá thị trường liên tục</li>
@@ -459,7 +694,7 @@ def create_executive_charts():
     col1, col2 = st.columns(2)
     
     with col1:
-        st.subheader("📈 Phân Bổ Doanh Thu")
+        st.subheader("Phân Bổ Doanh Thu")
         # Enhanced donut chart với màu chuyên nghiệp
         fig_donut = go.Figure(data=[go.Pie(
             labels=['Sách thiếu nhi', 'Văn học', 'Kinh tế', 'Khoa học', 'Khác'],
@@ -499,7 +734,7 @@ def create_executive_charts():
         st.plotly_chart(fig_donut, use_container_width=True)
     
     with col2:
-        st.subheader("🎯 Hiệu Suất Mô Hình ML")
+        st.subheader("Hiệu Suất Mô Hình ML")
         # Enhanced radar chart
         categories = ['Độ Chính Xác', 'Độ Chính Xác Từng Lớp', 'Tác Động KD', 'Tốc Độ', 'Độ Tin Cậy']
         price_model = [87, 89, 92, 85, 88]
@@ -571,7 +806,7 @@ def create_feature_showcase():
         <h2 style="text-align: center; margin-bottom: 2rem; font-size: 2.5rem; 
                    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
                    -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-            🚀 Tính Năng AI Thông Minh
+            Tính Năng AI Thông Minh
         </h2>
     </div>
     """, unsafe_allow_html=True)
@@ -582,28 +817,28 @@ def create_feature_showcase():
     with col1:
         st.markdown("""
         <div class="feature-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-            <div class="feature-icon">📊</div>
+            <div class="feature-icon"></div>
             <h3>EDA - Khám Phá Dữ Liệu</h3>
             <div class="feature-content">
                 <div class="feature-item">
-                    <span class="feature-bullet">🎯</span>
+                    <span class="feature-bullet">•</span>
                     <span>Khám Phá Dữ Liệu Tương Tác</span>
                 </div>
                 <div class="feature-item">
-                    <span class="feature-bullet">📈</span>
+                    <span class="feature-bullet">•</span>
                     <span>Trực Quan Hóa Nâng Cao</span>
                 </div>
                 <div class="feature-item">
-                    <span class="feature-bullet">🔍</span>
+                    <span class="feature-bullet">•</span>
                     <span>Nhận Dạng Mô Hình</span>
                 </div>
                 <div class="feature-item">
-                    <span class="feature-bullet">⚡</span>
+                    <span class="feature-bullet">•</span>
                     <span>Thông Tin Thời Gian Thực</span>
                 </div>
             </div>
             <div class="feature-stats">
-                <span>✨ 25+ Loại Biểu Đồ</span>
+                <span>25+ Loại Biểu Đồ</span>
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -611,28 +846,28 @@ def create_feature_showcase():
     with col2:
         st.markdown("""
         <div class="feature-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-            <div class="feature-icon">🤖</div>
+            <div class="feature-icon"></div>
             <h3>Trung Tâm Trí Tuệ ML</h3>
             <div class="feature-content">
                 <div class="feature-item">
-                    <span class="feature-bullet">🎯</span>
+                    <span class="feature-bullet">•</span>
                     <span>Tối Ưu Giá (87% chính xác)</span>
                 </div>
                 <div class="feature-item">
-                    <span class="feature-bullet">🔮</span>
+                    <span class="feature-bullet">•</span>
                     <span>Phân Khúc Thị Trường</span>
                 </div>
                 <div class="feature-item">
-                    <span class="feature-bullet">💡</span>
+                    <span class="feature-bullet">•</span>
                     <span>Phân Tích Dự Đoán</span>
                 </div>
                 <div class="feature-item">
-                    <span class="feature-bullet">💰</span>
+                    <span class="feature-bullet">•</span>
                     <span>Tối Ưu Doanh Thu</span>
                 </div>
             </div>
             <div class="feature-stats">
-                <span>🚀 Tăng Doanh Thu 15-25%</span>
+                <span>Tăng Doanh Thu 15-25%</span>
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -640,28 +875,28 @@ def create_feature_showcase():
     with col3:
         st.markdown("""
         <div class="feature-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
-            <div class="feature-icon">⚡</div>
+            <div class="feature-icon"></div>
             <h3>Thông Minh Kinh Doanh</h3>
             <div class="feature-content">
                 <div class="feature-item">
-                    <span class="feature-bullet">📊</span>
+                    <span class="feature-bullet">•</span>
                     <span>Bảng Điều Khiển Lãnh Đạo</span>
                 </div>
                 <div class="feature-item">
-                    <span class="feature-bullet">📈</span>
+                    <span class="feature-bullet">•</span>
                     <span>Theo Dõi Hiệu Suất</span>
                 </div>
                 <div class="feature-item">
-                    <span class="feature-bullet">🎯</span>
+                    <span class="feature-bullet">•</span>
                     <span>Giám Sát KPI</span>
                 </div>
                 <div class="feature-item">
-                    <span class="feature-bullet">📋</span>
+                    <span class="feature-bullet">•</span>
                     <span>Báo Cáo Tùy Chỉnh</span>
                 </div>
             </div>
             <div class="feature-stats">
-                <span>📊 Phân Tích Thời Gian Thực</span>
+                <span>Phân Tích Thời Gian Thực</span>
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -744,7 +979,7 @@ def create_navigation_guide():
         <h2 style="text-align: center; margin-bottom: 2rem; font-size: 2.5rem; 
                    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
                    -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-            🗺️ Hướng Dẫn Điều Hướng
+             Hướng Dẫn Điều Hướng
         </h2>
     </div>
     """, unsafe_allow_html=True)
@@ -780,17 +1015,17 @@ def create_navigation_guide():
     # Quick Actions
     st.markdown("""
     <div style="margin-top: 2rem; text-align: center;">
-        <h3 style="color: #2c3e50; margin-bottom: 1.5rem;">⚡ Hành Động Nhanh</h3>
+        <h3 style="color: #2c3e50; margin-bottom: 1.5rem;"> Hành Động Nhanh</h3>
         <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem;">
             <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; 
                         padding: 1rem 1.5rem; border-radius: 25px; cursor: pointer;
                         transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
-                📈 Xem Xu Hướng Giá
+                 Xem Xu Hướng Giá
             </div>
             <div style="background: linear-gradient(135deg, #f093fb, #f5576c); color: white; 
                         padding: 1rem 1.5rem; border-radius: 25px; cursor: pointer;
                         transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
-                🎯 Tối Ưu Định Giá
+                 Tối Ưu Định Giá
             </div>
             <div style="background: linear-gradient(135deg, #4facfe, #00f2fe); color: white; 
                         padding: 1rem 1.5rem; border-radius: 25px; cursor: pointer;
