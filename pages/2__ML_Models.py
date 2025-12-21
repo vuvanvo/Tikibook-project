@@ -27,7 +27,6 @@ try:
     from modules.ml_models.price_optimizer import PriceOptimizer
     from modules.ml_models.segmentation import ProductSegmentation
     from modules.ml_models.modeling import SalesModelComparison
-    import modules.ml_models.chien_luoc_gia as strategy_logic
 except ImportError as e:
     st.error(f"Lỗi import modules: {str(e)}")
 
