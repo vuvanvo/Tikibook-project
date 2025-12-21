@@ -13,8 +13,7 @@ from plotly.subplots import make_subplots
 
 class SalesModelComparison:
     """
-    Class quản lý việc huấn luyện, đánh giá và so sánh nhiều mô hình hồi quy
-    để dự đoán doanh số (quantity_sold_value).
+    Class quản lý việc huấn luyện, đánh giá và so sánh nhiều mô hình hồi quy.
     """
 
     def __init__(self):
@@ -31,28 +30,19 @@ class SalesModelComparison:
         self.y_test = None
         self.scaler = StandardScaler()
         self.le = LabelEncoder()
-        # Lưu giá trị mặc định cho các biến không có trong input giả lập
         self.defaults = {
             'review_count': 0,
+            'rating_average': 0,
             'original_price': 0
         }
         self.categories = []
 
     def preprocess_data(self, df: pd.DataFrame):
-        """
-        Tiền xử lý dữ liệu:
-        - Fill NA
-        - Feature Engineering (Discount Rate)
-        - Encoding
-        - Scaling (Quan trọng cho Linear/Ridge)
-        """
         data = df.copy()
         
         # 1. Xử lý Missing & Data Cleaning
         data['review_count'] = data['review_count'].fillna(0)
         data['rating_average'] = data['rating_average'].fillna(data['rating_average'].mean())
-        
-        # Loại bỏ các giá trị âm hoặc không hợp lệ ở target
         data = data[data['quantity_sold_value'] >= 0]
         
         # 2. Feature Engineering
@@ -80,22 +70,14 @@ class SalesModelComparison:
         X = data[self.feature_names].fillna(0)
         y = data['quantity_sold_value']
         
-        # Lưu các giá trị trung bình để dùng cho Simulator
         self.defaults['review_count'] = data['review_count'].median()
+        self.defaults['rating_average'] = data['rating_average'].median()
         
         return X, y
 
     def train_and_compare(self, df: pd.DataFrame, test_size=0.2):
-        """
-        Chạy vòng lặp huấn luyện tất cả các mô hình và lưu kết quả.
-        Bổ sung: Tính thời gian training và Accuracy.
-        """
         X, y = self.preprocess_data(df)
-        
-        # Scale dữ liệu (Tốt cho Linear/Ridge, không ảnh hưởng nhiều đến Trees)
         X_scaled = pd.DataFrame(self.scaler.fit_transform(X), columns=self.feature_names)
-        
-        # Split Data
         X_train, X_test, y_train, y_test = train_test_split(X_scaled, y, test_size=test_size, random_state=42)
         
         self.X_test = X_test
@@ -106,82 +88,64 @@ class SalesModelComparison:
         comparison_metrics = []
 
         for name, model in self.models.items():
-            # 1. Train & Measure Time
             start_time = time.time()
             model.fit(X_train, y_train)
-            end_time = time.time()
-            training_time = end_time - start_time
+            training_time = time.time() - start_time
             
             self.trained_models[name] = model
+            y_pred = np.maximum(model.predict(X_test), 0)
             
-            # 2. Predict
-            y_pred = model.predict(X_test)
-            # Đảm bảo không dự đoán số lượng âm
-            y_pred = np.maximum(y_pred, 0)
-            
-            # 3. Calculate Metrics
             rmse = np.sqrt(mean_squared_error(y_test, y_pred))
             mae = mean_absolute_error(y_test, y_pred)
             r2 = r2_score(y_test, y_pred)
             
-            # Tính Accuracy theo chuẩn Forecast (1 - WAPE)
             total_actual = np.sum(y_test)
             total_error = np.sum(np.abs(y_test - y_pred))
-            if total_actual > 0:
-                accuracy = max(0, 100 * (1 - total_error / total_actual))
-            else:
-                accuracy = 0
+            accuracy = max(0, 100 * (1 - total_error / total_actual)) if total_actual > 0 else 0
             
-            # Store results
             self.results[name] = {
-                'y_pred': y_pred,
-                'RMSE': rmse,
-                'MAE': mae,
-                'R2': r2,
-                'Time': training_time,
-                'Accuracy': accuracy
+                'y_pred': y_pred, 'RMSE': rmse, 'MAE': mae, 
+                'R2': r2, 'Time': training_time, 'Accuracy': accuracy
             }
             
             comparison_metrics.append({
-                'Mô hình': name,
-                'RMSE': rmse,
-                'MAE': mae,
-                'R2 Score': r2,
-                'Accuracy (%)': accuracy,
-                'Training Time (s)': training_time
+                'Mô hình': name, 'RMSE': rmse, 'MAE': mae, 
+                'R2 Score': r2, 'Accuracy (%)': accuracy, 'Training Time (s)': training_time
             })
             
         return pd.DataFrame(comparison_metrics)
 
-    def simulate_sales_prediction(self, model_name, price, original_price, rating, review_count, category):
+    # ==========================================================================
+    # CÁC HÀM GIẢ LẬP & TỐI ƯU (ĐÃ SỬA LOGIC)
+    # ==========================================================================
+
+    def simulate_sales_prediction(self, model_name, price, discount_percent, review_count, category):
         """
         Dự báo doanh số tại MỘT điểm giá cụ thể.
-        Logic: Tính Discount Rate từ Price và Original Price nhập vào.
+        Logic: Tính ngược Original Price từ Price và Discount người dùng nhập.
         """
         if model_name not in self.trained_models:
             return None, "Model chưa được huấn luyện."
             
         model = self.trained_models[model_name]
         
-        # 1. Tính toán Discount Rate
-        if original_price > 0:
-            discount_rate = (original_price - price) / original_price
-        else:
-            discount_rate = 0
-            
-        # Clip discount rate hợp lý
-        discount_rate = max(0, min(discount_rate, 0.99))
+        # 1. Tính toán Input Features
+        discount_rate = discount_percent / 100.0
+        # Tránh chia cho 0
+        if discount_rate >= 0.99: discount_rate = 0.99
+        
+        # Giá gốc = Giá bán / (1 - % Giảm)
+        original_price = price / (1 - discount_rate)
         
         try:
             cat_encoded = self.le.transform([category])[0]
         except:
             cat_encoded = 0
             
-        # Tạo vector input đúng thứ tự feature_names
         input_data = pd.DataFrame([{
             'price': price,
             'original_price': original_price,
-            'rating_average': rating,
+            'rating_average': self.defaults.get('rating_average', 4.5),
             'review_count': review_count,
             'discount_rate': discount_rate,
             'category_encoded': cat_encoded
@@ -196,7 +160,7 @@ class SalesModelComparison:
             'quantity': predicted_quantity,
             'revenue': predicted_revenue
         }, None
-
+    
     def recommend_optimal_price(self, model_name, original_price, rating, category, min_test_price, max_test_price):
         """
         Gợi ý giá tối ưu bằng cách quét dải giá (Grid Search).
@@ -348,258 +312,96 @@ class SalesModelComparison:
         fig.update_yaxes(title_text="Số lượng bán (SP)", secondary_y=True, showgrid=False)
 
         return fig
-    
+
     def get_category_list(self):
-        """Trả về danh sách danh mục đã học."""
         return self.categories if self.categories else []
 
     # ==========================================
-    # CÁC HÀM TRỰC QUAN HÓA (VISUALIZATION)
+    # CÁC HÀM TRỰC QUAN HÓA KHÁC (Giữ nguyên style)
     # ==========================================
 
     def _update_layout_style(self, fig, title):
-        """Helper để format biểu đồ theo style xanh dương + nền trong suốt"""
-        # SỬA: Tăng margin-top (t) và chỉnh y position để tiêu đề không bị sát biểu đồ
         fig.update_layout(
             template='plotly_white',
             paper_bgcolor='rgba(0,0,0,0)',
             plot_bgcolor='rgba(0,0,0,0)',
-            title={
-                'text': title,
-                'y': 0.95,  # Đẩy tiêu đề lên cao hơn chút (mặc định ~0.9)
-                'x': 0.5,
-                'xanchor': 'center',
-                'yanchor': 'top',
-                'font': {'size': 16, 'color': '#1565C0'} # Xanh dương đậm
-            },
+            title={'text': title, 'y': 0.95, 'x': 0.5, 'xanchor': 'center', 'font': {'size': 16, 'color': '#1565C0'}},
             font={'color': '#2c3e50'},
-            margin=dict(l=20, r=20, t=80, b=20) # Tăng margin top lên 80px
+            margin=dict(l=20, r=20, t=80, b=20)
         )
         return fig
 
     def plot_metrics_comparison(self):
-        """
-        Biểu đồ so sánh các chỉ số (Accuracy, R2, RMSE) giữa các mô hình.
-        """
-        metrics_df = pd.DataFrame([
-            {'Model': m, **stats} 
-            for m, stats in self.results.items()
-        ])
-        
-        # Vẽ biểu đồ Accuracy (quan trọng nhất cho business)
-        fig = px.bar(
-            metrics_df, 
-            x='Model', y='Accuracy',
-            text_auto='.1f',
-            color='Accuracy',
-            color_continuous_scale='Blues'
-        )
-        fig.update_layout(yaxis_title="Accuracy (%)", xaxis_title=None, height=450, paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
-        
-        return fig
+        metrics_df = pd.DataFrame([{'Model': m, **stats} for m, stats in self.results.items()])
+        fig = px.bar(metrics_df, x='Model', y='Accuracy',
+                     text_auto='.1f', color='Accuracy', color_continuous_scale='Blues')
+        return self._update_layout_style(fig, 'So sánh độ chính xác dự báo (Accuracy %)')
 
     def plot_performance_heatmap(self):
-        """
-        Biểu đồ Heatmap so sánh tất cả các chỉ số hiệu suất.
-        Màu đậm thể hiện giá trị tốt hơn (đã chuẩn hóa).
-        """
-        if not self.results:
-            return go.Figure()
-            
-        metrics_df = pd.DataFrame([
-            {'Model': m, **stats} 
-            for m, stats in self.results.items()
-        ])
-        
-        # Các chỉ số cần hiển thị
+        if not self.results: return go.Figure()
+        metrics_df = pd.DataFrame([{'Model': m, **stats} for m, stats in self.results.items()])
         metrics_cols = ['R2', 'Accuracy', 'RMSE', 'MAE', 'Time']
-        
-        # Chuẩn bị dữ liệu cho Heatmap (Normalized để so sánh màu)
-        # Tạo dataframe normalized
         df_norm = metrics_df.copy()
         
-        # R2, Accuracy: Càng cao càng tốt (Normalize 0-1)
         for col in ['R2', 'Accuracy']:
-            min_val = df_norm[col].min()
-            max_val = df_norm[col].max()
-            if max_val != min_val:
-                df_norm[col] = (df_norm[col] - min_val) / (max_val - min_val)
-            else:
-                df_norm[col] = 1.0
-
-        # RMSE, MAE, Time: Càng thấp càng tốt (Inverse Normalize 0-1)
+            min_val, max_val = df_norm[col].min(), df_norm[col].max()
+            df_norm[col] = (df_norm[col] - min_val) / (max_val - min_val) if max_val != min_val else 1.0
         for col in ['RMSE', 'MAE', 'Time']:
-            min_val = df_norm[col].min()
-            max_val = df_norm[col].max()
-            if max_val != min_val:
-                df_norm[col] = 1 - (df_norm[col] - min_val) / (max_val - min_val)
-            else:
-                df_norm[col] = 1.0
+            min_val, max_val = df_norm[col].min(), df_norm[col].max()
+            df_norm[col] = 1 - (df_norm[col] - min_val) / (max_val - min_val) if max_val != min_val else 1.0
         
-        # Chuẩn bị text hiển thị
         text_matrix = []
         for idx, row in metrics_df.iterrows():
-            text_row = [
-                f"{row['R2']:.1%}",
-                f"{row['Accuracy']:.1f}%",
-                f"{row['RMSE']:,.0f}",
-                f"{row['MAE']:,.0f}",
-                f"{row['Time']:.2f}s"
-            ]
-            text_matrix.append(text_row)
+            text_matrix.append([f"{row['R2']:.1%}", f"{row['Accuracy']:.1f}%", f"{row['RMSE']:,.0f}", f"{row['MAE']:,.0f}", f"{row['Time']:.2f}s"])
             
         fig = go.Figure(data=go.Heatmap(
-            z=df_norm[metrics_cols].values,
-            x=metrics_cols,
-            y=metrics_df['Model'],
-            text=text_matrix,
-            texttemplate="%{text}",
-            textfont={"size": 12},
-            colorscale='Blues',
-            showscale=False
+            z=df_norm[metrics_cols].values, x=metrics_cols, y=metrics_df['Model'],
+            text=text_matrix, texttemplate="%{text}", textfont={"size": 12}, colorscale='Blues', showscale=False
         ))
-
-        fig.update_layout(
-            paper_bgcolor='rgba(0,0,0,0)',
-            plot_bgcolor='rgba(0,0,0,0)'
-        )      
         return fig
-
     def plot_coefficients(self, model_name='Linear Regression'):
-        """
-        Biểu đồ hệ số hồi quy cho Linear/Ridge.
-        """
-        if model_name not in ['Linear Regression', 'Ridge Regression']:
-            return go.Figure()
-            
-        model = self.trained_models.get(model_name)
-        if not model: return go.Figure()
+        if model_name not in self.trained_models: return go.Figure()
+        model = self.trained_models[model_name]
+        if not hasattr(model, 'coef_'): return go.Figure()
         
-        coef_df = pd.DataFrame({
-            'Feature': self.feature_names,
-            'Coefficient': model.coef_
-        }).sort_values('Coefficient', ascending=True) # Sort để vẽ đẹp hơn
-        
+        coef_df = pd.DataFrame({'Feature': self.feature_names, 'Coefficient': model.coef_}).sort_values('Coefficient', ascending=True)
         colors = ['#EF5350' if c < 0 else '#42A5F5' for c in coef_df['Coefficient']]
-        
-        fig = go.Figure(go.Bar(
-            x=coef_df['Coefficient'],
-            y=coef_df['Feature'],
-            orientation='h',
-            marker_color=colors,
-            text=coef_df['Coefficient'].apply(lambda x: f"{x:,.2f}"),
-            textposition='auto'
-        ))
-        
+        fig = go.Figure(go.Bar(x=coef_df['Coefficient'], y=coef_df['Feature'], orientation='h', marker_color=colors, text=coef_df['Coefficient'].apply(lambda x: f"{x:,.2f}"), textposition='auto'))
         fig.add_vline(x=0, line_width=1, line_color='black')
-        
         return self._update_layout_style(fig, f'Hệ số hồi quy: {model_name}')
 
     def plot_feature_importance(self, model_name='Random Forest'):
-        """
-        Biểu đồ tầm quan trọng của biến (Feature Importance) cho Tree-based models.
-        """
-        if model_name not in ['Random Forest', 'XGBoost']:
-            return go.Figure()
-            
-        model = self.trained_models.get(model_name)
-        if not model: return go.Figure()
+        if model_name not in self.trained_models: return go.Figure()
+        model = self.trained_models[model_name]
+        if not hasattr(model, 'feature_importances_'): return go.Figure()
         
-        importances = model.feature_importances_
-        fi_df = pd.DataFrame({
-            'Feature': self.feature_names,
-            'Importance': importances
-        }).sort_values('Importance', ascending=True)
-        
-        # Chọn màu sắc khác nhau để dễ phân biệt
+        fi_df = pd.DataFrame({'Feature': self.feature_names, 'Importance': model.feature_importances_}).sort_values('Importance', ascending=True)
         scale = 'Greens' if model_name == 'XGBoost' else 'Blues'
-        
-        fig = px.bar(
-            fi_df, 
-            x='Importance', 
-            y='Feature', 
-            orientation='h',
-            title=f'Feature Importance ({model_name})',
-            color='Importance',
-            color_continuous_scale=scale
-        )
-        fig.update_layout(height=400)
-        
-        return self._update_layout_style(fig, f'{model_name}')
+        fig = px.bar(fi_df, x='Importance', y='Feature', orientation='h', title=f'Feature Importance ({model_name})', color='Importance', color_continuous_scale=scale)
+        return self._update_layout_style(fig, f'Tầm quan trọng của biến ({model_name})')
 
     def plot_actual_vs_predicted(self):
-        """
-        Biểu đồ Scatter so sánh Thực tế vs Dự báo của TẤT CẢ mô hình.
-        """
         fig = go.Figure()
-        
-        # Giới hạn số điểm vẽ để tránh lag nếu dữ liệu lớn (sample 500 điểm)
         n_samples = 500
-        if len(self.y_test) > n_samples:
-            indices = np.random.choice(len(self.y_test), n_samples, replace=False)
-            y_test_sample = self.y_test.iloc[indices]
-        else:
-            y_test_sample = self.y_test
-            indices = range(len(self.y_test))
+        indices = np.random.choice(len(self.y_test), min(n_samples, len(self.y_test)), replace=False)
+        y_test_sample = self.y_test.iloc[indices]
+        min_val, max_val = y_test_sample.min(), y_test_sample.max()
         
-        # Thêm đường tham chiếu y=x
-        min_val = y_test_sample.min()
-        max_val = y_test_sample.max()
-        fig.add_trace(go.Scatter(
-            x=[min_val, max_val], y=[min_val, max_val],
-            mode='lines', name='Lý tưởng (Perfect)',
-            line=dict(color='black', dash='dash', width=1)
-        ))
-        
-        colors = ['#EF5350', '#FFA726', '#42A5F5', '#66BB6A'] # Red, Orange, Blue, Green
-        
-        for i, (name, res) in enumerate(self.results.items()):
-            # Lấy mẫu tương ứng
-            if len(self.y_test) > n_samples:
-                y_pred_sample = res['y_pred'][indices]
-            else:
-                y_pred_sample = res['y_pred']
-            
-            fig.add_trace(go.Scatter(
-                x=y_test_sample,
-                y=y_pred_sample,
-                mode='markers',
-                name=name,
-                marker=dict(color=colors[i % len(colors)], size=6, opacity=0.6)
-            ))
-            
-        fig.update_layout(
-            xaxis_title='Thực tế (Actual)',
-            yaxis_title='Dự báo (Predicted)',
-            height=500
-        )
-        
-        return self._update_layout_style(fig, 'So sánh: thực tế vs dự báo (đa mô hình)')
-
-    def plot_residual_histogram(self):
-        """
-        Biểu đồ phân phối sai số (Residuals = Actual - Predicted).
-        Giúp kiểm tra xem lỗi có phân phối chuẩn không.
-        """
-        fig = go.Figure()
+        fig.add_trace(go.Scatter(x=[min_val, max_val], y=[min_val, max_val], mode='lines', name='Lý tưởng', line=dict(color='black', dash='dash', width=1)))
         colors = ['#EF5350', '#FFA726', '#42A5F5', '#66BB6A']
         
         for i, (name, res) in enumerate(self.results.items()):
+            y_pred_sample = res['y_pred'][indices]
+            fig.add_trace(go.Scatter(x=y_test_sample, y=y_pred_sample, mode='markers', name=name, marker=dict(color=colors[i % len(colors)], size=6, opacity=0.6)))
+            
+        fig.update_layout(xaxis_title='Thực tế (Actual)', yaxis_title='Dự báo (Predicted)', height=500)
+        return self._update_layout_style(fig, 'So sánh: thực tế vs dự báo (đa mô hình)')
+
+    def plot_residual_histogram(self):
+        fig = go.Figure()
+        colors = ['#EF5350', '#FFA726', '#42A5F5', '#66BB6A']
+        for i, (name, res) in enumerate(self.results.items()):
             residuals = self.y_test - res['y_pred']
-            
-            fig.add_trace(go.Histogram(
-                x=residuals,
-                name=name,
-                opacity=0.5,
-                marker_color=colors[i % len(colors)],
-                xbins=dict(size=None) # Auto bin
-            ))
-            
-        fig.update_layout(
-            barmode='overlay',
-            xaxis_title='Sai số (Residuals)',
-            yaxis_title='Tần suất',
-            height=450
-        )
-        
+            fig.add_trace(go.Histogram(x=residuals, name=name, opacity=0.5, marker_color=colors[i % len(colors)], xbins=dict(size=None)))
+        fig.update_layout(barmode='overlay', xaxis_title='Sai số (Residuals)', yaxis_title='Tần suất', height=450)
         return self._update_layout_style(fig, 'Phân phối sai số dự báo')
