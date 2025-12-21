@@ -3,16 +3,17 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from modules import eda
+import streamlit.components.v1 as components
 
 # Page configuration
 st.set_page_config(
     page_title="EDA - Data Explorer",
-    page_icon="",
+    page_icon=None,
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# Enhanced Professional CSS Styling
+# Enhanced Professional CSS Styling - PASTEL BLUE THEME
 st.markdown("""
 <style>
     /* Reset và Base Styling */
@@ -20,21 +21,21 @@ st.markdown("""
         box-sizing: border-box;
     }
     
-    /* Professional WHITE background */
+    /* Professional PASTEL BLUE background */
     .main, .stApp {
-        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 50%, #f0f2f5 100%) !important;
+        background: linear-gradient(135deg, #F0F8FF 0%, #E3F2FD 50%, #BBDEFB 100%) !important;
         min-height: 100vh;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        color: #1a1a2e !important;
+        color: #2c3e50 !important;
     }
     
-    /* Force all text to be dark/black */
+    /* Force all text to be dark blue-grey */
     .stApp *, .main * {
-        color: #1a1a2e;
+        color: #2c3e50;
     }
     
     .stApp p, .stApp span, .stApp div, .stApp label {
-        color: #1a1a2e !important;
+        color: #2c3e50 !important;
     }
     
     /* Headings dark color */
@@ -44,7 +45,7 @@ st.markdown("""
     
     /* Markdown text */
     .stMarkdown, .stMarkdown p, .stMarkdown span, .stMarkdown div {
-        color: #1a1a2e !important;
+        color: #2c3e50 !important;
     }
     
     /* Main container */
@@ -63,15 +64,15 @@ st.markdown("""
         width: 100% !important;
     }
     
-    /* Professional header styling - WHITE THEME */
+    /* Professional header styling - BLUE THEME */
     .eda-header {
-        background: #ffffff;
+        background: linear-gradient(135deg, #ffffff 0%, #E3F2FD 100%);
         padding: 2rem 1.5rem;
         border-radius: 20px;
         text-align: center;
         margin-bottom: 2rem;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-        border: 1px solid #e0e0e0;
+        box-shadow: 0 4px 20px rgba(33, 150, 243, 0.1);
+        border: 1px solid #BBDEFB;
         width: 100%;
         max-width: 100%;
     }
@@ -79,18 +80,18 @@ st.markdown("""
     .eda-header h1 {
         font-size: clamp(2rem, 4vw, 2.5rem) !important;
         margin: 0 !important;
-        color: #1a1a2e !important;
+        color: #1565C0 !important; /* Dark Blue */
     }
     
     .eda-header h2 {
         font-size: clamp(1rem, 2.5vw, 1.3rem) !important;
         margin: 0.5rem 0 !important;
-        color: #6366F1 !important;
+        color: #42A5F5 !important; /* Lighter Blue */
     }
     
     .eda-header p {
         font-size: clamp(0.9rem, 2vw, 1rem) !important;
-        color: #666666 !important;
+        color: #546E7A !important;
     }
     
     /* Analysis section cards - Light theme */
@@ -99,17 +100,18 @@ st.markdown("""
         border-radius: 20px;
         padding: 1.5rem;
         margin: 1rem 0;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-        border: 1px solid rgba(0, 0, 0, 0.05);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid #E3F2FD;
         transition: all 0.3s ease;
         width: 100%;
         max-width: 100%;
-        color: #1a1a2e;
+        color: #2c3e50;
     }
     
     .analysis-card:hover {
         transform: translateY(-5px);
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        box-shadow: 0 8px 30px rgba(33, 150, 243, 0.1);
+        border-color: #90CAF9;
     }
     
     /* Enhanced Responsive Columns */
@@ -149,10 +151,10 @@ st.markdown("""
         }
     }
     
-    /* Stats cards - White theme with colored accents */
+    /* Stats cards - White theme with BLUE accents */
     .stat-card {
         background: #ffffff;
-        color: #1a1a2e;
+        color: #2c3e50;
         padding: clamp(1rem, 2vw, 1.5rem);
         border-radius: 15px;
         text-align: center;
@@ -163,9 +165,9 @@ st.markdown("""
         justify-content: center;
         align-items: center;
         margin: 0.2rem 0;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-        border: 1px solid #e0e0e0;
-        border-left: 4px solid #6366F1;
+        box-shadow: 0 4px 15px rgba(33, 150, 243, 0.1);
+        border: 1px solid #E3F2FD;
+        border-left: 4px solid #42A5F5;
         transition: all 0.3s ease;
         position: relative;
         overflow: hidden;
@@ -173,15 +175,16 @@ st.markdown("""
     
     .stat-card:hover {
         transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.15);
-        border-left-color: #8B5CF6;
+        box-shadow: 0 8px 25px rgba(33, 150, 243, 0.2);
+        border-left-color: #1976D2;
     }
     
     .stat-card h3 {
         font-size: clamp(0.8rem, 2vw, 1rem) !important;
         margin: 0.5rem 0 !important;
         font-weight: 600 !important;
-        color: #666666 !important;
+        color: #78909C !important;
+        text-transform: uppercase;
     }
     
     .stat-card h1 {
@@ -189,35 +192,36 @@ st.markdown("""
         margin: 0 !important;
         font-weight: 700 !important;
         line-height: 1.2 !important;
-        color: #6366F1 !important;
+        color: #1976D2 !important; /* Strong Blue */
     }
     
-    /* Selection box styling - Light theme with BLACK text */
+    /* Selection box styling - BLUE theme */
     .stSelectbox > div > div {
         background: #ffffff !important;
         border-radius: 15px;
-        border: 2px solid #6366F1;
-        color: #1a1a2e !important;
+        border: 2px solid #42A5F5;
+        color: #2c3e50 !important;
     }
     
     .stSelectbox label {
-        color: #1a1a2e !important;
+        color: #2c3e50 !important;
     }
     
-    /* Sidebar styling - Light theme with BLACK text */
+    /* Sidebar styling - White */
     section[data-testid="stSidebar"] {
-        background: #f8f9fa !important;
-        color: #1a1a2e !important;
+        background: #ffffff !important;
+        color: #2c3e50 !important;
+        border-right: 1px solid #E3F2FD;
     }
     
     section[data-testid="stSidebar"] * {
-        color: #1a1a2e !important;
+        color: #2c3e50 !important;
     }
     
     section[data-testid="stSidebar"] .stMarkdown,
     section[data-testid="stSidebar"] .stMarkdown p,
     section[data-testid="stSidebar"] .stMarkdown span {
-        color: #1a1a2e !important;
+        color: #2c3e50 !important;
     }
     
     section[data-testid="stSidebar"] h1,
@@ -225,21 +229,22 @@ st.markdown("""
     section[data-testid="stSidebar"] h3,
     section[data-testid="stSidebar"] h4,
     section[data-testid="stSidebar"] label {
-        color: #1a1a2e !important;
+        color: #1565C0 !important;
     }
     
     section[data-testid="stSidebar"] a {
-        color: #6366F1 !important;
+        color: #42A5F5 !important;
     }
     
-    /* Sidebar selectbox - BLACK text */
+    /* Sidebar selectbox */
     section[data-testid="stSidebar"] .stSelectbox > div > div {
-        color: #1a1a2e !important;
-        background: #ffffff !important;
+        color: #2c3e50 !important;
+        background: #F0F8FF !important;
+        border-color: #90CAF9 !important;
     }
     
     section[data-testid="stSidebar"] .stSelectbox > div > div > div {
-        color: #1a1a2e !important;
+        color: #2c3e50 !important;
     }
     
     .sidebar-content {
@@ -247,33 +252,34 @@ st.markdown("""
         border-radius: 15px;
         padding: 1.5rem;
         margin: 1rem 0;
-        border: 1px solid rgba(0, 0, 0, 0.1);
-        color: #1a1a2e !important;
+        border: 1px solid #E3F2FD;
+        color: #2c3e50 !important;
     }
     
-    /* Text colors for light theme - FORCE BLACK */
+    /* Text colors - FORCE DARK BLUE */
     h1, h2, h3, h4, h5, h6 {
-        color: #1a1a2e !important;
+        color: #1565C0 !important;
     }
     
     /* Table and dataframe text */
     .stDataFrame, .stTable {
-        color: #1a1a2e !important;
+        color: #2c3e50 !important;
     }
     
     /* Success message */
     .stSuccess {
-        color: #1a1a2e !important;
-    }
+        color: #2c3e50 !important;
+        background-color: #E3F2FD !important;
+        border-color: #90CAF9 !important;
     }
     
     p, span, div {
-        color: #1a1a2e;
+        color: #2c3e50;
     }
     
-    /* Markdown text in light theme */
+    /* Markdown text */
     .stMarkdown {
-        color: #1a1a2e !important;
+        color: #2c3e50 !important;
     }
     
     /* Responsive Design */
@@ -311,63 +317,63 @@ st.markdown("""
         }
     }
 
-    /* Sidebar Styling - Light Theme */
+    /* Sidebar Styling */
     .css-1d391kg {
-        background: #f8f9fa !important;
+        background: #ffffff !important;
     }
     
-    /* Enhanced Selectbox Styling - Dark text for light theme */
+    /* Enhanced Selectbox Styling */
     .stSelectbox > label {
-        color: #1a1a2e !important;
+        color: #2c3e50 !important;
         display: block !important;
     }
     
     .stSelectbox > div > div {
         background: #ffffff !important;
-        border: 2px solid #6366F1 !important;
+        border: 2px solid #42A5F5 !important;
         border-radius: 12px !important;
-        color: #1a1a2e !important;
+        color: #2c3e50 !important;
         font-weight: 500 !important;
-        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.2) !important;
+        box-shadow: 0 4px 15px rgba(66, 165, 245, 0.1) !important;
         transition: all 0.3s ease !important;
     }
     
     .stSelectbox > div > div:hover {
         transform: translateY(-2px) !important;
-        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3) !important;
-        border-color: #8B5CF6 !important;
+        box-shadow: 0 6px 20px rgba(66, 165, 245, 0.2) !important;
+        border-color: #1976D2 !important;
     }
     
     .stSelectbox > div > div > div {
-        color: #1a1a2e !important;
+        color: #2c3e50 !important;
         background: transparent !important;
         font-weight: 500 !important;
     }
     
-    /* Dropdown options styling - Dark text */
+    /* Dropdown options styling */
     .stSelectbox [data-baseweb="select"] > div {
         background: #ffffff !important;
-        border: 2px solid #6366F1 !important;
-        color: #1a1a2e !important;
+        border: 2px solid #42A5F5 !important;
+        color: #2c3e50 !important;
     }
     
-    /* Dropdown menu styling - Light theme */
+    /* Dropdown menu styling */
     [data-baseweb="popover"] {
         background: #ffffff !important;
         border-radius: 12px !important;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
-        border: 1px solid #e0e0e0 !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
+        border: 1px solid #E3F2FD !important;
     }
     
     [role="option"] {
-        color: #1a1a2e !important;
+        color: #2c3e50 !important;
         background: transparent !important;
         padding: 0.8rem 1rem !important;
         transition: all 0.3s ease !important;
     }
     
     [role="option"]:hover {
-        background: rgba(99, 102, 241, 0.1) !important;
+        background: #E3F2FD !important;
     }
 
     /* Hide Streamlit elements */
@@ -381,18 +387,18 @@ st.markdown("""
 # SIDEBAR TASKBAR
 # ================================
 with st.sidebar:
-    # Custom container cho Analysis Type Selector
+    # Custom container cho Analysis Type Selector - BLUE GRADIENT
     st.markdown("""
     <div style="
-        background: linear-gradient(135deg, #6366F1, #8B5CF6);
+        background: linear-gradient(135deg, #42A5F5, #1976D2);
         padding: 1.5rem;
         border-radius: 15px;
         margin-bottom: 1rem;
-        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+        box-shadow: 0 8px 25px rgba(66, 165, 245, 0.3);
         border: none;
     ">
         <h3 style="
-            color: white;
+            color: white !important;
             text-align: center;
             margin: 0;
             font-size: 1.1rem;
@@ -403,29 +409,29 @@ with st.sidebar:
     </div>
     """, unsafe_allow_html=True)
     
-    # Analysis Type Selector - Gom thành 3 trang chính
+    # Analysis Type Selector
     section = st.selectbox(
         "Chọn loại phân tích:",
         [
-            " Tổng Quan Thị Trường & Sản Phẩm",
-            " Hiệu Quả Giảm Giá & Doanh Thu",
-            " Phân Tích Đối Thủ & Seller"
+            " Tổng quan thị trường và sản phẩm",
+            " Tương quan giảm giá - rating - doanh thu",
+            " Phân tích danh mục và seller"
         ],
         key="analysis_selector"
     )
     
-    # Professional Filters Section
+    # Professional Filters Section - BLUE BORDER
     st.sidebar.markdown("""
     <div style="
         background: #ffffff;
         padding: 1.5rem;
         border-radius: 15px;
         margin: 1.5rem 0;
-        border: 2px solid #6366F1;
-        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.15);
+        border: 2px solid #42A5F5;
+        box-shadow: 0 4px 15px rgba(66, 165, 245, 0.15);
     ">
         <h3 style="
-            color: #1a1a2e;
+            color: #1565C0 !important;
             text-align: center;
             margin: 0 0 1rem 0;
             font-size: 1.1rem;
@@ -478,19 +484,19 @@ with st.sidebar:
     if st.sidebar.button("Đặt Lại Tất Cả", help="Reset về giá trị mặc định"):
         st.rerun()
     
-    # Professional export section
+    # Professional export section - BLUE TINT
     st.sidebar.markdown("---")
     st.sidebar.markdown("""
     <div style="
-        background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.15));
+        background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
         padding: 1rem;
         border-radius: 12px;
         margin: 1rem 0;
         text-align: center;
-        border: 2px solid rgba(16, 185, 129, 0.3);
+        border: 2px solid #90CAF9;
     ">
-        <h4 style="color: white; margin: 0 0 0.5rem 0;">Xuất Dữ Liệu</h4>
-        <small style="color: rgba(255,255,255,0.8);">Tải dữ liệu đã lọc</small>
+        <h4 style="color: #1565C0 !important; margin: 0 0 0.5rem 0;">Xuất Dữ Liệu</h4>
+        <small style="color: #546E7A;">Tải dữ liệu đã lọc</small>
     </div>
     """, unsafe_allow_html=True)
 
@@ -498,9 +504,9 @@ with st.sidebar:
 # Enhanced Professional Header
 st.markdown("""
 <div class="eda-header">
-    <h1 style="color: #2c3e50; font-size: 3rem; margin: 0;"> Phân tích EDA</h1>
-    <h2 style="color: #667eea; font-size: 1.5rem; margin: 0.5rem 0;"> Phân tích đánh giá hiệu quả việc giảm giá sản phẩm tới doanh thu </h2>
-    <p style="color: #666; font-size: 1.1rem; opacity: 0.8;"> Dữ liệu phản ánh từ nhà sách tiki</p>
+    <h1 style="color: #1565C0; font-size: 3rem; margin: 0;"> EXPLORATORY DATA ANALYSIS</h1>
+    <h2 style="color: #42A5F5; font-size: 1.5rem; margin: 0.5rem 0;"> Khám phá phân tích giúp thấu hiểu toàn diện bức tranh dữ liệu, phát hiện sớm các bất thường và định hướng chính xác cho việc xây dựng mô hình hoặc chiến lược kinh doanh. </h2>
+    <p style="color: #546E7A; font-size: 1.1rem; opacity: 0.8;"> Dữ liệu phản ánh từ ngành hàng sách trên nền tảng Tiki</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -614,116 +620,276 @@ if df is not None:
             <h1>{categories}</h1>
         </div>
         """, unsafe_allow_html=True)
-
-
-    # Enhanced Analysis Sections với professional cards
-    st.markdown('<div class="analysis-card">', unsafe_allow_html=True)
+    st.markdown("---")
     
     # ===========================================================================================
-    # TRANG 1: TỔNG QUAN THỊ TRƯỜNG & SẢN PHẨM (Gom: Tổng quan + Giá + NLP)
+    # TRANG 1: TỔNG QUAN THỊ TRƯỜNG & SẢN PHẨM
     # ===========================================================================================  
-    if "Tổng Quan Thị Trường" in section:
+    if "Tổng quan thị trường và sản phẩm" in section:
         st.markdown("""
-        <h2 style="color: #2c3e50; text-align: center; margin-bottom: 2rem;">
-             Tổng Quan Thị Trường & Sản Phẩm
+        <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5; font-size: 50px;">
+            TỔNG QUAN THỊ TRƯỜNG VÀ SẢN PHẨM
         </h2>
-        <p style="text-align: center; color: #666; margin-bottom: 2rem;">
+        <p style="text-align: center; color: #546E7A; margin-bottom: 2rem; font-size: 30px;">
             Hiểu tổng quan thị trường, phân bố sản phẩm và chiến lược giá
         </p>
         """, unsafe_allow_html=True)
 
         # --- PHẦN 1: THỐNG KÊ MÔ TẢ VÀ TƯƠNG QUAN ---
-        st.markdown("###  Thống Kê Tổng Quan")
+        st.markdown("""
+        <div style="margin-top: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5;">
+                THỐNG KÊ TỔNG QUAN
+            </h2>
+        </div>
+        """, unsafe_allow_html=True)
         col1, col2 = st.columns([1, 1])
         with col1:
-            st.markdown("**Bảng Thống Kê Mô Tả**")
+            st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Bảng thống kê mô tả
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
             if df is not None:
                 stats_df = eda.get_descriptive_stats(df)
                 st.dataframe(stats_df, use_container_width=True)
-                st.caption(" Ý nghĩa: Cho biết phân bố giá, rating, số bán - giúp phát hiện outliers và xu hướng chính")
+                st.caption("""
+                           <i>Cung cấp cái nhìn tổng quan về các đặc tính chính của dữ liệu sản phẩm như giá, đánh giá, doanh số.</i>
+                           """, unsafe_allow_html=True)
             
         with col2:
-            st.markdown("**Ma Trận Tương Quan**")
+            st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Ma trận tương quan
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
             if df is not None:
                 corr_fig = eda.plot_correlation_heatmap(df)
                 st.plotly_chart(corr_fig, use_container_width=True)
-                st.caption(" Ý nghĩa: Hệ số tương quan cho biết mối quan hệ giữa các biến (giá-doanh số, rating-doanh số)")
-
+                st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Cho biết mối quan hệ giữa các biến
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
         st.markdown("---")
 
         # --- PHẦN 2: TOP SẢN PHẨM ---
-        st.markdown("###  Top Sản Phẩm")
+        st.markdown("""
+        <div style="margin-top: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5;">
+                TOP SẢN PHẨM NỔI BẬT
+            </h2>
+        </div>
+        """, unsafe_allow_html=True)
         col3, col4 = st.columns([1, 1])
         with col3:
-            st.markdown("**Top 10 Bán Chạy Nhất**")
+            st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Top 10 sản phẩm bán chạy nhất
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
             st.markdown(eda.get_top_selling_products_html(df), unsafe_allow_html=True)
-            st.caption(" Ý nghĩa: Benchmark sản phẩm flagship để học hỏi chiến lược")
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Benchmark sản phẩm flagship để học hỏi chiến lược
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
         with col4:
-            st.markdown("**Top 10 Rating Cao Nhất**")
+            st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Top 10 sản phẩm có rating cao nhất
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
             st.markdown(eda.get_top_rated_products_html(df), unsafe_allow_html=True)
-            st.caption(" Ý nghĩa: Sản phẩm chất lượng cao - xem xét giá và chiến lược của họ")
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Đây là những sản phẩm được khách hàng đánh giá cao nhất, có thể tham khảo giá và chiến lược của họ
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
         st.markdown("---")
 
         # --- PHẦN 3: PHÂN TÍCH GIÁ ---
-        st.markdown("###  Phân Tích Phân Bố Giá")
+        st.markdown("""
+        <div style="margin-top: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5;">
+                PHÂN TÍCH GIÁ SẢN PHẨM
+            </h2>
+        </div>
+        """, unsafe_allow_html=True)
         
         fig_price = eda.plot_price_distributions_side_by_side(df)
+        st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Phân phối giá
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
         st.plotly_chart(fig_price, use_container_width=True)
-        st.caption("💡 Ý nghĩa: So sánh giá bán vs giá gốc - hiểu mức độ và phân bố giảm giá trong thị trường")
+        st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            So sánh giá bán vs giá gốc - hiểu mức độ và phân bố giảm giá trong thị trường 
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
         col5, col6 = st.columns(2)
         with col5:
-            st.markdown("**Phân Bố Tỷ Lệ Chiết Khấu**")
+            st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Phân bố tỷ lệ chiết khấu
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
             fig_discount = eda.plot_discount_rate_histogram(df)
             st.plotly_chart(fig_discount, use_container_width=True)
-            st.caption("💡 Ý nghĩa: Xem mức giảm giá phổ biến nhất - thường 20-30%")
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Xem mức giảm giá phổ biến nhất - thường 20-30%
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
             
         with col6:
-            st.markdown("**Doanh Số Theo Phân Khúc Giá**")
+            st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Doanh số theo phân khúc giá
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
             fig_seg_sales = eda.plot_segment_sales_waterfall(df)
             st.plotly_chart(fig_seg_sales, use_container_width=True)
-            st.caption("💡 Ý nghĩa: Phân khúc giá nào đóng góp doanh số nhiều nhất")
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Phân khúc nào đóng góp nhiều doanh số nhất?
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
         col7, col8 = st.columns(2)
         with col7:
-            st.markdown("**Rating Theo Phân Khúc Giá**")
+            st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Rating theo phân khúc giá
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
             fig_rating_seg = eda.plot_segment_rating_bar(df)
             st.plotly_chart(fig_rating_seg, use_container_width=True)
-            st.caption("💡 Ý nghĩa: Kiểm tra 'đắt hơn = chất lượng hơn?' (value for money)")
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Kiểm tra xem phân khúc giá nào có rating tốt nhất, liệu giá cao có đồng nghĩa với chất lượng tốt hơn?
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
             
         with col8:
-            st.markdown("**Word Cloud Tên Sản Phẩm**")
+            st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Word Cloud từ tên sản phẩm
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
             try:
                 wc_img = eda.generate_product_wordcloud(df)
-                st.image(wc_img, use_container_width=True)
-                st.caption("💡 Ý nghĩa: Phát hiện xu hướng từ khóa hot trong tên sách")
+                st.image(wc_img, use_column_width=True)
+                st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Từ khóa phổ biến trong tên sản phẩm - hiểu xu hướng và điểm nhấn marketing
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
             except Exception as e:
                 st.warning(f"Không thể tạo Word Cloud: {e}")
 
         st.markdown("---")
 
         # --- PHẦN 4: GIÁ THEO DANH MỤC ---
-        st.markdown("###  Chiến Lược Giá Theo Danh Mục")
+        st.markdown("""
+        <div style="margin-top: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5;">
+                CHIẾN LƯỢC GIÁ THEO DANH MỤC
+            </h2>
+        </div>
+        """, unsafe_allow_html=True)
         col9, col10 = st.columns(2)
         with col9:
+            st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Phân phối chênh lệch giá so với trung bình danh mục
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
             fig_price_cat = eda.plot_price_vs_category_histogram(df)
             st.plotly_chart(fig_price_cat, use_container_width=True)
-            st.caption(" Ý nghĩa: Sản phẩm định giá trên/dưới mức trung bình danh mục")
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                           Xem số lượng sản phẩm đang định giá cao hơn hoặc thấp hơn so với trung bình danh mục của chúng
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
         with col10:
+            st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Chiến lược định giá
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
             fig_price_cat_bar = eda.plot_price_vs_category_histogram_bar(df)
             st.plotly_chart(fig_price_cat_bar, use_container_width=True)
-            st.caption("💡 Ý nghĩa: Hiệu suất chiến lược giá theo từng danh mục")
-
-        # INSIGHTS BOX
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Dựa vào một lượng lớn các sản phẩm giá rẻ để thu hút traffic và duy trì vận hành, trong khi doanh thu/lợi nhuận có thể được bổ trợ bởi một nhóm sản phẩm cao cấp.
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
+        # INSIGHTS BOX - BLUE THEME
         high_price_products = len(df[df['price'] > df['price'].quantile(0.8)])
         mid_segment_pct = len(df[(df['price'] >= df['price'].quantile(0.3)) & (df['price'] <= df['price'].quantile(0.7))]) / len(df) * 100
         num_categories = df['category_name'].nunique()
         
         st.markdown(f"""
-        <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; 
-                    padding: 2rem; border-radius: 15px; margin-top: 2rem;">
-            <h3>📌 Tóm Tắt Thị Trường</h3>
+        <div style="background: linear-gradient(135deg, #BBDEFB, #42A5F5); color: white; 
+                    padding: 2rem; border-radius: 15px; margin-top: 2rem; box-shadow: 0 4px 15px rgba(33, 150, 243, 0.2);">
+            <h3 style="color: white;"> Tóm Tắt Thị Trường</h3>
             <ul>
                 <li><strong>Phân khúc trung cấp:</strong> Chiếm {mid_segment_pct:.0f}% lượng bán</li>
                 <li><strong>Số danh mục:</strong> {num_categories} danh mục khác nhau</li>
@@ -733,46 +899,84 @@ if df is not None:
         """, unsafe_allow_html=True)
 
     # ===========================================================================================
-    # TRANG 2: HIỆU QUẢ GIẢM GIÁ & DOANH THU (Gom: Doanh số + Rating + Reviews impact)
+    # TRANG 2: HIỆU QUẢ GIẢM GIÁ & DOANH THU
     # ===========================================================================================
-    elif "Hiệu Quả Giảm Giá" in section:
+    elif "Tương quan giảm giá - rating - doanh thu" in section:
         st.markdown("""
-        <h2 style="color: #2c3e50; text-align: center; margin-bottom: 2rem;">
-             Phân Tích Hiệu Quả Giảm Giá & Doanh Thu
+        <h2 style="color: #1565C0; text-align: center; margin-bottom: 2rem;">
+            PHÂN TÍCH TƯƠNG QUAN GIẢM GIÁ - RATING - DOANH THU
         </h2>
-        <p style="text-align: center; color: #666; margin-bottom: 2rem;">
+        <p style="text-align: center; color: #546E7A; margin-bottom: 2rem;">
              <strong>TRANG QUAN TRỌNG NHẤT</strong> - Đánh giá tác động của chiến lược giảm giá lên doanh thu và rating
         </p>
         """, unsafe_allow_html=True)
 
         # --- PHẦN 1: TÁC ĐỘNG GIẢM GIÁ LÊN DOANH THU ---
-        st.markdown("###  Tác Động Giảm Giá Lên Doanh Thu")
+        st.markdown("""
+        <div style="margin-top: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5;">
+                TÁC ĐỘNG GIẢM GIÁ LÊN DOANH THU
+            </h2>
+        </div>
+        """, unsafe_allow_html=True)
         
-        st.markdown("**Scatter: Tỷ Lệ Giảm Giá vs Doanh Thu**")
+        st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Biểu đồ phân tán thể hiện sự tương quan giữa giảm giá và doanh thu
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
         fig_disc_rev = eda.plot_discount_vs_revenue_scatter(df)
         st.plotly_chart(fig_disc_rev, use_container_width=True)
-        st.caption(" **QUAN TRỌNG**: Biểu đồ core để đánh giá liệu giảm giá có tăng doanh thu không")
+        st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Liệu việc giảm giá có thực sự thúc đẩy doanh thu?
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
-        st.markdown("**Giảm Giá vs Doanh Số Theo Từng Danh Mục**")
+        st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Tác động của giảm giá lên số lượng bán phân theo danh mục
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
         fig_disc_cat = eda.plot_discount_vs_sales_by_category(df)
         st.plotly_chart(fig_disc_cat, use_container_width=True)
-        st.caption(" Ý nghĩa: Hiệu quả giảm giá khác nhau ở từng thể loại sách")
+        st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Hiệu quả giảm giá có khác biệt ở từng thể loại sách? Danh mục nào hưởng lợi nhiều nhất từ giảm giá? 
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
         st.markdown("---")
 
         # --- PHẦN 2: ĐỘ CO GIÃN GIÁ ---
-        st.markdown("###  Độ Co Giãn Giá Theo Danh Mục")
+        st.markdown("""
+        <div style="margin-top: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5;">
+                HỆ SỐ ĐỘ CO GIÃN GIÁ THEO DANH MỤC
+            </h2>
+        </div>
+        """, unsafe_allow_html=True)
         col1, col2 = st.columns(2)
         with col1:
             fig_elasticity = eda.plot_price_elasticity_by_category(df)
             st.plotly_chart(fig_elasticity, use_container_width=True)
         with col2:
             st.markdown("""
-            <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px; border-left: 4px solid #667eea;">
-                <h4> Cách Đọc Độ Co Giãn Giá</h4>
+            <div style="background: #E3F2FD; padding: 1.5rem; border-radius: 10px; border-left: 4px solid #42A5F5; box-shadow: 0 4px 15px rgba(66, 165, 245, 0.1); width: 80%;">
+                <h4 style="color: #1565C0 !important;"> Cách Đọc Độ Co Giãn Giá</h4>
                 <ul>
-                    <li><strong>Hệ số < -1 (Nhạy cảm):</strong> Giá tăng 1% → Bán giảm >1%. <span style="color: green;">NÊN giảm giá!</span></li>
-                    <li><strong>Hệ số > -1 (Ít nhạy cảm):</strong> Khách ít quan tâm giá. <span style="color: blue;">Có thể tăng giá nhẹ</span></li>
+                    <li><strong>Hệ số < -1 (Nhạy cảm):</strong> Giá tăng 1% → Bán giảm >1%. <span style="color: #00838F;">NÊN giảm giá!</span></li>
+                    <li><strong>Hệ số > -1 (Ít nhạy cảm):</strong> Khách ít quan tâm giá. <span style="color: #1565C0;">Có thể tăng giá nhẹ</span></li>
                     <li><strong>Hệ số > 0:</strong> Bất thường (nhiễu dữ liệu)</li>
                 </ul>
                 <p><em>Danh mục nào nên giảm giá? → Xem những danh mục có hệ số < -1</em></p>
@@ -782,95 +986,300 @@ if df is not None:
         st.markdown("---")
 
         # --- PHẦN 3: TOP DOANH THU VÀ TREEMAP ---
-        st.markdown("###  Phân Bố Doanh Thu")
+        st.markdown("""
+        <div style="margin-top: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5;">
+                PHÂN BỐ DOANH THU VÀ TOP SẢN PHẨM
+            </h2>
+        </div>
+        """, unsafe_allow_html=True)
         
+        st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Top 20 sản phẩm doanh thu cao nhất
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
         fig_top20_rev = eda.plot_top20_revenue_books(df)
         st.plotly_chart(fig_top20_rev, use_container_width=True)
-        st.caption(" Ý nghĩa: Top 20 sản phẩm doanh thu cao - học hỏi chiến lược định giá của họ")
+        st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                           Xác định sản phẩm chiến lược, tối ưu giá – khuyến mãi và cách phân bổ nguồn lực đã giúp lọt top doanh thu
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
-        col3, col4 = st.columns(2)
-        with col3:
-            fig_treemap = eda.plot_revenue_treemap(df)
-            st.plotly_chart(fig_treemap, use_container_width=True)
-            st.caption(" Ý nghĩa: Tỷ trọng doanh thu theo thể loại - diện tích = doanh thu")
-        with col4:
-            st.markdown("**Phân Phối Rating**")
-            fig_rating = eda.plot_rating_distribution(df)
-            st.plotly_chart(fig_rating, use_container_width=True)
-            st.caption(" Ý nghĩa: Phân bố rating - lệch phải tốt, lệch trái xấu")
-
+        st.markdown("""
+        <div style="margin-top: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5;">
+                PHÂN BỐ DOANH THU THEO DANH MỤC
+            </h2>
+        </div>
+        """, unsafe_allow_html=True)
+        fig_treemap = eda.plot_revenue_treemap(df)
+        st.plotly_chart(fig_treemap, use_container_width=True)
+        st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Tỷ trọng doanh thu theo thể loại: diện tích = doanh thu. Danh mục nào chiếm ưu thế?
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
+        
         st.markdown("---")
 
         # --- PHẦN 4: RATING VS DOANH SỐ ---
-        st.markdown("###  Mối Quan Hệ Rating & Doanh Số")
-        
+        st.markdown("""
+        <div style="margin-top: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5;">
+                MỐI QUAN HỆ RATING VỚI DOANH SỐ
+            </h2>
+        </div>
+        """, unsafe_allow_html=True)
+
+        st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    So sánh tương quan rating và điểm uy tín với doanh số (trục y log)
+                </h4>
+            </div>
+            """, unsafe_allow_html=True) 
         fig_score = eda.plot_score_vs_sales_comparison(df)
         st.plotly_chart(fig_score, use_container_width=True)
-        st.caption(" Ý nghĩa: Rating cao có bán được nhiều hơn không?")
+        st.markdown(f"""
+        <div style="background: linear-gradient(135deg, #BBDEFB, #42A5F5); color: white; padding: 2rem; border-radius: 15px; margin-top: 2rem; box-shadow: 0 4px 15px rgba(33, 150, 243, 0.2);">
+            <h3 style="color: white !important;">Điểm Uy Tín (Product Score)</h3>
+            <ul>
+                <li><strong>Vấn đề:</strong> Rating cao nhưng ít đánh giá có thể gây nhiễu và kém tin cậy</li>
+                <li><strong>Giải pháp:</strong> Kết hợp rating và số lượng review để chuẩn hóa độ tin cậy</li>
+                <li><strong>Công thức:</strong> 
+                    Score = (v / (v + m)) × R + (m / (v + m)) × C
+                </li>
+                <li><strong>Ý nghĩa:</strong> Ít review → điểm gần trung bình thị trường; nhiều review → phản ánh đúng chất lượng</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
 
         col5, col6 = st.columns(2)
         with col5:
+            st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Phân bố Rating và quy mô Review theo danh mục sản phẩm
+                </h4>
+            </div>
+            """, unsafe_allow_html=True) 
             fig_rating_heatmap = eda.plot_rating_vs_review_heatmap(df)
             st.plotly_chart(fig_rating_heatmap, use_container_width=True)
-            st.caption(" Ý nghĩa: Mật độ sản phẩm theo rating và số review")
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                        Danh mục nào vừa được đánh giá cao vừa được review nhiều?
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
         with col6:
+            st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Phân phối tỷ lệ khách hàng để lại đánh giá
+                </h4>
+            </div>
+            """, unsafe_allow_html=True) 
             fig_rv_his = eda.plot_review_rate_histogram(df)
             st.plotly_chart(fig_rv_his, use_container_width=True)
-            st.caption(" Ý nghĩa: % khách hàng để lại đánh giá")
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Đánh giá mức độ tương tác của khách hàng
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
+        
+        st.markdown("""
+            <div>
+                <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                    Phân phối rating sản phẩm
+                </h4>
+            </div>
+            """, unsafe_allow_html=True) 
+        fig_rating = eda.plot_rating_distribution(df)
+        st.plotly_chart(fig_rating, use_container_width=True)
+        st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Phân bố rating lệch phải cho thấy đánh giá tích cực; lệch trái phản ánh trải nghiệm kém.
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
         st.markdown("---")
 
         # --- PHẦN 5: PHÂN TÍCH REVIEWS (IMPACT) ---
-        st.markdown("###  Tác Động Giảm Giá Lên Rating Từ Reviews")
+        st.markdown("""
+        <div style="margin-top: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5;">
+                PHÂN TÍCH REVIEWS VÀ CÁC YẾU TỐ ẢNH HƯỞNG
+            </h2>
+        </div>
+        """, unsafe_allow_html=True)
         
         # Load reviews data
         try:
             df_reviews = pd.read_csv('data/processed/clean_reviews_data.csv')
             st.success(f"Đã tải {len(df_reviews):,} reviews từ {df_reviews['product_id'].nunique():,} sản phẩm")
-            
+            avg_rating = df_reviews['rating'].mean()
+            rating_5_pct = (df_reviews['rating'] == 5).mean() * 100
+            rating_1_pct = (df_reviews['rating'] == 1).mean() * 100
+            positive_pct = (df_reviews['rating'] >= 4).mean() * 100
+
             # KPI Cards
-            col_kpi1, col_kpi2, col_kpi3, col_kpi4 = st.columns(4)
-            with col_kpi1:
-                avg_rating = df_reviews['rating'].mean()
-                st.metric("Rating TB", f"{avg_rating:.2f} ⭐")
-            with col_kpi2:
-                rating_5_pct = (df_reviews['rating'] == 5).mean() * 100
-                st.metric("5 Sao", f"{rating_5_pct:.1f}%")
-            with col_kpi3:
-                rating_1_pct = (df_reviews['rating'] == 1).mean() * 100
-                st.metric("1 Sao", f"{rating_1_pct:.1f}%")
-            with col_kpi4:
-                positive_pct = ((df_reviews['rating'] >= 4).sum() / len(df_reviews)) * 100
-                st.metric("Tích Cực (4-5⭐)", f"{positive_pct:.1f}%")
+            st.markdown("""
+            <style>
+            .kpi-card {
+                background: linear-gradient(135deg, #BBDEFB, #E3F2FD);
+                padding: 1.5rem;
+                border-radius: 16px;
+                text-align: center;
+                box-shadow: 0 6px 18px rgba(33,150,243,0.15);
+            }
+            .kpi-title {
+                font-size: 1.2rem;
+                color: #1565C0;
+                font-weight: 600;
+                margin-bottom: 0.3rem;
+            }
+            .kpi-value {
+                font-size: 2.2rem;
+                font-weight: 800;
+                color: ;
+            }
+            </style>
+            """, unsafe_allow_html=True)
+
+            col1, col2, col3, col4 = st.columns(4)
+            with col1:
+                st.markdown(f"""
+                <div class="kpi-card">
+                    <div class="kpi-title">Rating TB</div>
+                    <div class="kpi-value">{avg_rating:.2f}</div>
+                </div>
+                """, unsafe_allow_html=True)
+
+            with col2:
+                st.markdown(f"""
+                <div class="kpi-card">
+                    <div class="kpi-title">5 Sao</div>
+                    <div class="kpi-value">{rating_5_pct:.1f}%</div>
+                </div>
+                """, unsafe_allow_html=True)
+
+            with col3:
+                st.markdown(f"""
+                <div class="kpi-card">
+                    <div class="kpi-title">1 Sao</div>
+                    <div class="kpi-value">{rating_1_pct:.1f}%</div>
+                </div>
+                """, unsafe_allow_html=True)
+
+            with col4:
+                st.markdown(f"""
+                <div class="kpi-card">
+                    <div class="kpi-title">Tích cực (4–5 Sao)</div>
+                    <div class="kpi-value">{positive_pct:.1f}%</div>
+                </div>
+                """, unsafe_allow_html=True)
 
             col7, col8 = st.columns(2)
             with col7:
+                st.markdown("""
+                <div>
+                    <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                            Phân bố sentiment trong reviews
+                    </h4>
+                </div>
+                """, unsafe_allow_html=True) 
                 fig_sentiment = eda.plot_reviews_sentiment_donut(df_reviews)
                 st.plotly_chart(fig_sentiment, use_container_width=True)
-                st.caption(" Ý nghĩa: Tỷ lệ Positive/Neutral/Negative")
+                st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Trong tổng số reviews, tỷ lệ đánh giá tích cực, trung lập và tiêu cực của khách hàng phân bổ như thế nào?
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
             with col8:
+                st.markdown("""
+                <div>
+                    <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                            Tác động của giảm giá lên rating
+                    </h4>
+                </div>
+                """, unsafe_allow_html=True) 
                 fig_discount_impact = eda.plot_discount_impact_on_rating(df_reviews, df)
                 st.plotly_chart(fig_discount_impact, use_container_width=True)
-                st.caption(" **QUAN TRỌNG**: Sản phẩm giảm giá có rating khác biệt?")
+                st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Giảm giá có làm thay đổi đáng kể điểm đánh giá trung bình của sản phẩm không?
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
             col9, col10 = st.columns(2)
             with col9:
+                st.markdown("""
+                <div>
+                    <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                            Tuơng quan giữa số lượng review và doanh số
+                    </h4>
+                </div>
+                """, unsafe_allow_html=True)
                 fig_vs_sales = eda.plot_reviews_vs_sales(df_reviews, df)
                 st.plotly_chart(fig_vs_sales, use_container_width=True)
-                st.caption(" Ý nghĩa: Nhiều review = nhiều doanh số?")
+                st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                                Nhiều review = nhiều doanh số?
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
             with col10:
+                st.markdown("""
+                <div>
+                    <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                            Phân bố rating trong reviews
+                    </h4>
+                </div>
+                """, unsafe_allow_html=True)
                 fig_pie = eda.plot_reviews_rating_pie(df_reviews)
                 st.plotly_chart(fig_pie, use_container_width=True)
-                st.caption(" Ý nghĩa: Tỷ lệ chi tiết từng mức sao")
+                st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Phân bố tỷ lệ các mức đánh giá trong reviews
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
         except FileNotFoundError:
             st.warning("Không tìm thấy file reviews. Bỏ qua phần phân tích reviews.")
 
-        # INSIGHTS BOX
+        # INSIGHTS BOX - CYAN/BLUE THEME
         st.markdown(f"""
-        <div style="background: linear-gradient(135deg, #10B981, #059669); color: white; 
-                    padding: 2rem; border-radius: 15px; margin-top: 2rem;">
-            <h3>📌 Kết Luận Về Hiệu Quả Giảm Giá</h3>
+       <div style="background: linear-gradient(135deg, #BBDEFB, #42A5F5); color: white; padding: 2rem; border-radius: 15px; margin-top: 2rem; box-shadow: 0 4px 15px rgba(33, 150, 243, 0.2);">
+                <h3 style="color: white !important;"> Kết luận về hiệu quả giảm giá</h3>
             <ul>
                 <li><strong>Scatter Plot:</strong> Kiểm tra độ dốc - nếu dốc lên = giảm giá hiệu quả</li>
                 <li><strong>Độ co giãn:</strong> Danh mục có hệ số < -1 nên được ưu tiên giảm giá</li>
@@ -881,46 +1290,85 @@ if df is not None:
         """, unsafe_allow_html=True)
 
     # ===========================================================================================
-    # TRANG 3: PHÂN TÍCH ĐỐI THỦ & SELLER (Gom: Category/Seller + Reviews còn lại)
+    # TRANG 3: PHÂN TÍCH DANH MỤC & SELLER
     # ===========================================================================================
-    elif "Phân Tích Đối Thủ" in section:
+    elif "Phân tích danh mục và seller" in section:
         st.markdown("""
-        <h2 style="color: #2c3e50; text-align: center; margin-bottom: 2rem;">
-             Phân Tích Đối Thủ & Seller Performance
+        <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5; font-size: 50px;">
+            PHÂN TÍCH DANH MỤC VÀ SELLER
         </h2>
-        <p style="text-align: center; color: #666; margin-bottom: 2rem;">
+        <p style="text-align: center; color: #546E7A; margin-bottom: 2rem; font-size: 30px;">
             Benchmark đối thủ cạnh tranh, phân tích seller và đánh giá chất lượng dịch vụ
         </p>
         """, unsafe_allow_html=True)
 
         # --- PHẦN 1: PHÂN TÍCH DANH MỤC ---
-        st.markdown("###  Performance Theo Danh Mục")
+        st.markdown("""
+        <div style="margin-top: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5;">
+                PERFORMANCE THEO DANH MỤC
+            </h2>
+        </div>
+        """, unsafe_allow_html=True)
         
         col1, col2 = st.columns(2)
         with col1:
             fig_top_cat = eda.plot_category_sales_revenue_dual_axis(df)
             st.plotly_chart(fig_top_cat, use_container_width=True)
-            st.caption(" Ý nghĩa: So sánh số bán (volume) và doanh thu (value)")
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Danh mục nào đóng góp nhiều doanh số và doanh thu nhất?
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
         with col2:
             fig_rate_cat = eda.plot_rating_review_bubble_by_category(df)
             st.plotly_chart(fig_rate_cat, use_container_width=True)
-            st.caption(" Ý nghĩa: Danh mục có rating cao + nhiều review = chất lượng + engagement")
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Danh mục nào có chất lượng sản phẩm tốt nhất (rating + review)?
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
         col3, col4 = st.columns(2)
         with col3:
             fig_disc_cat = eda.plot_discount_by_category(df)
             st.plotly_chart(fig_disc_cat, use_container_width=True)
-            st.caption(" Ý nghĩa: Chiến lược discount của từng danh mục")
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Chiến lược giảm giá theo danh mục như thế nào?
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
         with col4:
             fig_cat_heatmap = eda.plot_category_heatmap(df)
             st.plotly_chart(fig_cat_heatmap, use_container_width=True)
-            st.caption(" Ý nghĩa: So sánh đa chiều: rating, doanh số, discount, doanh thu")
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Danh mục nào hoạt động tốt nhất trên các chỉ số chính?
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
         st.markdown("---")
 
         # --- PHẦN 2: PHÂN TÍCH SELLER ---
-        st.markdown("###  Phân Tích Seller")
-        
+        st.markdown("""
+        <div style="margin-top: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5;">
+                PHÂN TÍCH SELLER
+            </h2>
+        </div>
+        """, unsafe_allow_html=True)
         try:
             df_s = pd.read_csv('data/processed/clean_sellers_data.csv')
             st.success(f"Đã tải {len(df_s):,} sellers")
@@ -929,16 +1377,37 @@ if df is not None:
             with col5:
                 fig_top_sellers = eda.plot_top_sellers(df_s)
                 st.plotly_chart(fig_top_sellers, use_container_width=True)
+                st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Xác định các seller hàng đầu về số lượng đầu sách
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
                 st.caption(" Ý nghĩa: Đối thủ cạnh tranh mạnh nhất")
             with col6:
                 fig_seller_level = eda.plot_seller_price_level(df_s)
                 st.plotly_chart(fig_seller_level, use_container_width=True)
-                st.caption(" Ý nghĩa: Định vị seller theo giá & số lượng sản phẩm")
+                st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Định vị các seller theo chiến lược giá và quy mô sản phẩm
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
             st.markdown("---")
 
             # Topic Modeling
-            st.markdown("###  Phân Tích Chuyên Môn Hóa Seller")
+            st.markdown("""
+                <div>
+                    <h4 style="text-align: center; color: #64B5F6; font-size: 20px;">
+                            Phân tích chuyên môn hóa seller qua topic modeling
+                    </h4>
+                </div>
+                """, unsafe_allow_html=True)
             n_clusters = st.slider("Số lượng Topic:", min_value=3, max_value=12, value=6)
             
             with st.spinner("Đang phân tích topics..."):
@@ -958,17 +1427,31 @@ if df is not None:
                 cols = st.columns(3)
                 for idx, (topic_label, img) in enumerate(topic_items[i:i+3]):
                     with cols[idx]:
-                        st.image(img, caption=topic_label, use_container_width=True)
+                        st.image(img, caption=topic_label, use_column_width=True)
 
             col7, col8 = st.columns(2)
             with col7:
                 fig_heatmap = eda.plot_topic_distribution_by_shop(df_topics, top_n_shops=10)
                 st.plotly_chart(fig_heatmap, use_container_width=True)
-                st.caption(" Ý nghĩa: Shop nào bán loại sách nào")
+                st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Số lượng sản phẩm theo topic của từng seller
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
             with col8:
                 fig_stacked = eda.plot_topic_stacked_by_shop(df_topics, top_n_shops=10)
                 st.plotly_chart(fig_stacked, use_container_width=True)
-                st.caption(" Ý nghĩa: Phân bố chuyên môn hóa của từng seller")
+                st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Phân bố chuyên môn hóa của từng seller qua các topic
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
         except FileNotFoundError:
             st.warning("Không tìm thấy file sellers. Bỏ qua phần phân tích seller.")
@@ -976,37 +1459,72 @@ if df is not None:
         st.markdown("---")
 
         # --- PHẦN 3: REVIEWS CHI TIẾT ---
-        st.markdown("###  Phân Tích Reviews Chi Tiết")
-        
+        st.markdown("""
+        <div style="margin-top: 3rem;">
+            <h2 style="text-align: center; margin-bottom: 2rem; color: #42A5F5;">
+                PHÂN TÍCH REVIEWS CHI TIẾT THEO DANH MỤC VÀ SELLER
+            </h2>
+        </div>
+        """, unsafe_allow_html=True)
+
         try:
             df_reviews = pd.read_csv('data/processed/clean_reviews_data.csv')
             
-            col9, col10 = st.columns(2)
-            with col9:
-                fig_cat = eda.plot_reviews_by_category(df_reviews, df)
-                st.plotly_chart(fig_cat, use_container_width=True)
-                st.caption("Ý nghĩa: Danh mục nào được đánh giá tốt nhất?")
-            with col10:
-                fig_length = eda.plot_review_length_analysis(df_reviews)
-                st.plotly_chart(fig_length, use_container_width=True)
-                st.caption("Ý nghĩa: Reviews dài thường ở rating thấp (complain)")
+            fig_cat = eda.plot_reviews_by_category(df_reviews, df)
+            st.plotly_chart(fig_cat, use_container_width=True)
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Phân bố rating theo danh mục sản phẩm. Danh mục nào được đánh giá tốt nhất?
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
+            
+            fig_length = eda.plot_review_length_analysis(df_reviews)
+            st.plotly_chart(fig_length, use_container_width=True)
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            Mối quan hệ giữa độ dài review và rating. Reviews dài thường phản ánh trải nghiệm tiêu cực hơn.
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
-            col11, col12 = st.columns(2)
-            with col11:
-                st.markdown("**Word Cloud Reviews**")
-                try:
-                    wc_img = eda.generate_reviews_wordcloud(df_reviews)
-                    if wc_img:
-                        st.image(wc_img, use_container_width=True)
-                except Exception:
-                    st.info("Không thể tạo Word Cloud")
-            with col12:
-                st.markdown("**Top Reviews Hữu Ích Nhất**")
-                st.markdown(eda.get_top_helpful_reviews_html(df_reviews), unsafe_allow_html=True)
+            st.markdown("""
+            <div>
+                <h4 style="text-align: center; color:"#1E88E5"; font-size: 20px;">
+                        Word Cloud từ reviews
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
+            try:
+                wc_img = eda.generate_reviews_wordcloud(df_reviews)
+                if wc_img:
+                    st.image(wc_img, use_column_width=True)
+            except Exception:
+                st.info("Không thể tạo Word Cloud")
+            st.markdown("""
+            <div>
+                <h4 style="text-align: center; color:"#1E88E5"; font-size: 20px;">
+                    Top reviews hữu ích nhất
+                </h4>
+            </div>
+            """, unsafe_allow_html=True)
+            fig_helpful = eda.get_top_helpful_reviews_html(df_reviews)
+            components.html(fig_helpful, height=400, scrolling=True)
 
             fig_compare = eda.plot_rating_comparison(df_reviews, df)
             st.plotly_chart(fig_compare, use_container_width=True)
-            st.caption(" Ý nghĩa: Kiểm tra tính nhất quán - rating hiển thị vs rating thực")
+            st.markdown(
+                        """
+                        <div style='text-align: center; font-style: italic; color: gray; font-size: medium;'>
+                            So sánh rating hiển thị trên trang sản phẩm với rating trung bình từ reviews chi tiết để kiểm tra tính nhất quán.
+                        </div>
+                        """,
+                        unsafe_allow_html=True
+                    )
 
             fig_timeline = eda.plot_reviews_timeline(df_reviews)
             if fig_timeline:
@@ -1016,11 +1534,10 @@ if df is not None:
         except FileNotFoundError:
             st.warning("Không tìm thấy file reviews.")
 
-        # INSIGHTS BOX
+        # INSIGHTS BOX - BLUE THEME
         st.markdown("""
-        <div style="background: linear-gradient(135deg, #6366F1, #8B5CF6); color: white; 
-                    padding: 2rem; border-radius: 15px; margin-top: 2rem;">
-            <h3>📌 Insights Cạnh Tranh</h3>
+        <div style="background: linear-gradient(135deg, #BBDEFB, #42A5F5); color: white; padding: 2rem; border-radius: 15px; margin-top: 2rem; box-shadow: 0 4px 15px rgba(33, 150, 243, 0.2);">
+             <h3 style="color: white !important;"> Insights Cạnh Tranh</h3>
             <ul>
                 <li><strong>Benchmark seller:</strong> Học hỏi từ top sellers về chiến lược giá và sản phẩm</li>
                 <li><strong>Chuyên môn hóa:</strong> Mỗi seller có topic riêng - tìm khoảng trống thị trường</li>
@@ -1031,4 +1548,3 @@ if df is not None:
 
 # Close the analysis card
 st.markdown('</div>', unsafe_allow_html=True)
-
